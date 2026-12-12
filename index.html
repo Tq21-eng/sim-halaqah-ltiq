@@ -2135,8 +2135,8 @@ function pageArsip() {
     };
   }
   function alamat(d) {
-    $('#arAlamat').innerHTML = '<div class="ar-h"><span class="ar-ic">🌐</span><div class="grow"><h3 style="margin:0">Alamat aplikasi</h3><div class="muted" style="font-size:13.5px">Isi bila aplikasi dipasang di Netlify. Semua tautan dari bot, tautan mutaba\'ah santri, dan Multaqo akan memakai alamat ini.</div></div></div>' +
-      '<div class="field mt"><label for="arUrl">Alamat Netlify</label><input id="arUrl" type="url" inputmode="url" placeholder="https://sim-halaqah.netlify.app/" value="' + esc(d.publik) + '"></div>' +
+    $('#arAlamat').innerHTML = '<div class="ar-h"><span class="ar-ic">🌐</span><div class="grow"><h3 style="margin:0">Alamat aplikasi</h3><div class="muted" style="font-size:13.5px">Alamat Vercel tempat aplikasi dibuka. Semua tautan dari bot, tautan mutaba\'ah santri, dan Multaqo akan memakai alamat ini.</div></div></div>' +
+      '<div class="field mt"><label for="arUrl">Alamat aplikasi (Vercel)</label><input id="arUrl" type="url" inputmode="url" placeholder="https://sim-halaqah-ltiq.vercel.app/" value="' + esc(d.publik) + '"></div>' +
       '<div class="flex"><button type="button" class="btn btn-maroon" id="arUrlSimpan">Simpan alamat</button>' + (d.publik ? '<a class="btn" href="' + esc(d.publik) + '" target="_blank" rel="noopener">Buka ↗</a>' : '') + (!d.bawaan ? '<button type="button" class="btn" id="arUrlHapus">Kembalikan ke bawaan</button>' : '') + '</div>' +
       '<p class="hint" style="margin:8px 0 0">Status: <b>' + (d.bawaan ? 'memakai alamat bawaan' : 'memakai alamat yang disimpan admin') + '</b> (' + esc(d.publik) + '). Webhook bot Telegram tetap memakai alamat /exec, jadi bot tidak terganggu.</p>';
     function simpan(url, btn) {
@@ -2144,7 +2144,7 @@ function pageArsip() {
       call('alamatSimpan', { url: url }).then(function (r) { sfx.success(); toast(r.pesan, 'ok', 7000); alamat(r.info); })
         .catch(function (e) { toast(e.message, 'err'); btn.disabled = false; btn.innerHTML = old; });
     }
-    $('#arUrlSimpan').onclick = function () { var v = $('#arUrl').value.trim(); if (!v) { toast('Isi alamat Netlify terlebih dahulu.', 'warn'); return; } simpan(v, this); };
+    $('#arUrlSimpan').onclick = function () { var v = $('#arUrl').value.trim(); if (!v) { toast('Isi alamat aplikasi terlebih dahulu.', 'warn'); return; } simpan(v, this); };
     if ($('#arUrlHapus')) $('#arUrlHapus').onclick = function () { simpan('', this); };
   }
   call('alamatInfo', {}).then(alamat).catch(function (e) { $('#arAlamat').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
