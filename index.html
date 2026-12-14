@@ -930,6 +930,23 @@ body.multi-role #roleBtn{display:inline-flex}
 .rv-i .tx{flex:1;min-width:0;font-size:14px}.rv-i .tx small{display:block;color:var(--muted);font-size:12px}
 .rv-i.dim .no{background:var(--line-2);color:var(--text)}
 .rv-cab{padding:8px 0 4px;border-top:1px dashed var(--line);margin-top:4px}.rv-cab>small{padding:0 14px}
+
+/* ---------- Mutaba'ah 7 hari di kartu santri ---------- */
+.mt7{border-top:1px dashed var(--line);padding-top:12px}
+.mt7-h{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:7px}
+.mt7-h b{color:var(--text);font-size:13px}
+.mt7-d{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.mt7-d .mc{display:flex;flex-direction:column;align-items:center;gap:3px}
+.mt7-d i{display:block;width:100%;height:18px;border-radius:6px;background:var(--soft-2)}
+.mt7-d i.m3{background:#1d7a5e}.mt7-d i.m2{background:#5dbf9a}.mt7-d i.m1{background:#b9e3d2}.mt7-d i.m0{background:#f2c4c4}
+.mt7-d i.n{background:transparent;border:1.5px dashed var(--line-2)}
+.mt7-d i.hd{background:#f4c0d1}
+.mt7-d small{font-size:10.5px;color:var(--muted);font-weight:600}
+.mt7-c{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.mchip{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--soft-2);color:var(--muted)}
+.mchip.warn{background:var(--red-50);color:var(--red)}.mchip.low{background:var(--amber-50);color:var(--amber)}
+.mchip.hd{background:#fbeaf0;color:#993556}
+[data-theme=dark] .mt7-d i.m1{background:#2f6b55}[data-theme=dark] .mt7-d i.m0{background:#6b2f2f}[data-theme=dark] .mt7-d i.hd,[data-theme=dark] .mchip.hd{background:#72243e;color:#f4c0d1}
   </style>
 </head>
 <body>
@@ -1602,14 +1619,28 @@ function meetCard(b, i, lbl, latest) {
     '<div class="m-abs">' + (ab.length ? '<div class="m-lbl">Catatan ketidakhadiran</div>' + ab.slice(0, 4).map(function (x) { return '<div class="ab"><span class="st st-' + esc(x.status) + '">' + esc(x.status) + '</span><span><b>' + esc(x.nama) + '</b>' + (x.alasan ? ' <span class="why">— ' + esc(x.alasan) + '</span>' : '') + '</span></div>'; }).join('') + (ab.length > 4 ? '<small class="muted">+' + (ab.length - 4) + ' lainnya</small>' : '')
       : '<span class="m-ok">✓ Semua santri hadir</span>') + '</div></article>';
 }
+function mt7Html(m) {
+  if (!m) return '';
+  var HR = ['A', 'S', 'S', 'R', 'K', 'J', 'S'], cls = function (v) { return v === null ? 'n' : v === 'hd' ? 'hd' : v >= 80 ? 'm3' : v >= 50 ? 'm2' : v > 0 ? 'm1' : 'm0'; };
+  var cells = m.d7.map(function (v, k) {
+    var t = m.hari[k], ket = v === null ? 'tidak mengisi' : v === 'hd' ? 'haid (dicatat saja)' : v + '% butir terpenuhi';
+    return '<span class="mc"><i class="' + cls(v) + '" title="' + esc(fmtShort(t) + ': ' + ket) + '"></i><small>' + HR[new Date(t + 'T00:00:00').getDay()] + '</small></span>';
+  }).join('');
+  var chips = '';
+  if (!m.tautan) chips += '<span class="mchip off">Belum punya tautan mutaba\'ah</span>';
+  else if (m.kosong >= 3) chips += '<span class="mchip warn">Belum mengisi ' + m.kosong + ' hari</span>';
+  (m.lemah || []).forEach(function (l) { chips += '<span class="mchip low">' + esc(l.label) + ' ' + l.pct + '%</span>'; });
+  if (m.haid) chips += '<span class="mchip hd">Haid ' + m.haid + ' hari</span>';
+  return '<div class="mt7"><div class="mt7-h"><span>Mutaba\'ah 7 hari</span><span><b>' + (m.pct == null ? '—' : m.pct + '%') + '</b> · ' + m.isi + '/7 hari</span></div><div class="mt7-d">' + cells + '</div>' + (chips ? '<div class="mt7-c">' + chips + '</div>' : '') + '</div>';
+}
 function santriCard(x, i, ang) {
   var t = x.simt, ini = (x.nama || '?').trim().charAt(0).toUpperCase(), h = '';
   h += '<article class="card sc rise' + (x.jk === 'Akhwat' ? ' akhwat' : '') + '" style="--d:' + Math.min(i, 12) + '" data-mut="' + esc(x.id) + '" tabindex="0"><div class="sc-h"><div class="ava">' + esc(ini) + '</div><div style="min-width:0"><div class="nm">' + esc(x.nama) + '</div><div class="sub">' +
     (t ? esc([t.halaqah, t.mahad].filter(Boolean).join(' · ')) : 'Angkatan ' + esc(x.angkatan || '-')) + '</div></div>' + (t && t.kategori ? '<span class="cat ' + esc(t.kategori) + '">' + esc(t.kategori) + '</span>' : '') + '</div>';
-  if (!t) return h + '<div class="sc-none">' + (ang.indexOf(x.angkatan) >= 0 ? 'Belum tersambung dengan SIMTAHFIZH. Admin dapat memasangkannya di menu Data → SIMTAHFIZH.' : 'Angkatan ' + esc(x.angkatan || '-') + ' tidak dipantau SIMTAHFIZH.') + '</div></article>';
+  if (!t) return h + '<div class="sc-none">' + (ang.indexOf(x.angkatan) >= 0 ? 'Belum tersambung dengan SIMTAHFIZH. Admin dapat memasangkannya di menu Data → SIMTAHFIZH.' : 'Angkatan ' + esc(x.angkatan || '-') + ' tidak dipantau SIMTAHFIZH.') + '</div>' + mt7Html(x.mt) + '</article>';
   h += '<div class="row3"><div class="skv"><small>Capaian hafalan</small><b>' + t.juz + ' juz</b>' + (t.juzJalan && String(t.label).indexOf('sedang') >= 0 ? '<div class="sub">sedang Juz ' + esc(t.juzJalan) + '</div>' : '') + '</div>' +
     '<div class="skv"><small>Hadir 7 hari</small><b>' + (t.hadir7 == null ? '—' : t.hadir7 + '%') + '</b><div class="dots7" title="Kehadiran sesi tahfizh 7 hari terakhir">' + t.tujuh.map(function (d) { return '<i class="' + d.s + '" title="' + esc(fmtShort(d.t)) + (d.s === 'H' ? ': hadir' : d.s === 'P' ? ': hadir sebagian sesi' : d.s === 'A' ? ': tidak hadir' : ': tidak ada sesi') + '"></i>'; }).join('') + '</div></div></div>' +
-    '<div><div class="flex between" style="font-size:12px;color:var(--muted);font-weight:600"><span>Kurva ziyadah 30 hari</span><span>' + t.z30 + ' hal</span></div>' + sparkSvg(t.kurva, x.id.replace(/\W/g, '')) + '</div></article>';
+    '<div><div class="flex between" style="font-size:12px;color:var(--muted);font-weight:600"><span>Kurva ziyadah 30 hari</span><span>' + t.z30 + ' hal</span></div>' + sparkSvg(t.kurva, x.id.replace(/\W/g, '')) + '</div>' + mt7Html(x.mt) + '</article>';
   return h;
 }
 function pageDashMurabbi() {
