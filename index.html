@@ -947,6 +947,35 @@ body.multi-role #roleBtn{display:inline-flex}
 .mchip.warn{background:var(--red-50);color:var(--red)}.mchip.low{background:var(--amber-50);color:var(--amber)}
 .mchip.hd{background:#fbeaf0;color:#993556}
 [data-theme=dark] .mt7-d i.m1{background:#2f6b55}[data-theme=dark] .mt7-d i.m0{background:#6b2f2f}[data-theme=dark] .mt7-d i.hd,[data-theme=dark] .mchip.hd{background:#72243e;color:#f4c0d1}
+
+/* ---------- Detail mutarabbi (rapi di HP) ---------- */
+.overlay{grid-template-columns:minmax(0,1fr)}
+.overlay>.modal{justify-self:center;min-width:0}
+#modalBody{min-width:0}
+.md-hero{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.md-hero .ava{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;background:linear-gradient(145deg,#1d7a5e,#0d3b2e)}
+.md-hero.akhwat .ava{background:linear-gradient(145deg,#b0628f,#7a2f5c)}
+.md-hero .t{flex:1;min-width:0}.md-hero h3{margin:0;font-size:18px;line-height:1.25}
+.md-hero .muted{font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.md-hero .badge{flex:none}
+.md-alert{font-size:13.5px;margin-bottom:14px}
+.md-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.md-kpi>div{background:var(--soft-2);border-radius:14px;padding:11px 13px;min-width:0}
+.md-kpi small{display:block;font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md-kpi b{display:block;font-size:20px;letter-spacing:-.02em;margin-top:2px}
+.md-kpi .hisa{display:flex;gap:4px}.md-kpi .hisa span{flex:1;text-align:center;font-size:15px;border-radius:7px;padding:2px 0;background:var(--surface)}
+.md-kpi .hisa span:nth-child(1){color:var(--green)}.md-kpi .hisa span:nth-child(2){color:var(--cyan-d)}.md-kpi .hisa span:nth-child(3){color:var(--amber)}.md-kpi .hisa span:nth-child(4){color:var(--red)}
+.md-riw .li small{white-space:normal}
+.md-foot{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}
+.md-foot .flex{justify-content:center!important;margin:0}
+@media(max-width:640px){.md-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#modalBody>.card{background:var(--soft-2);border:0;box-shadow:none;padding:16px;border-radius:16px}
+#modalBody>.card .grid.g3{gap:8px!important}
+#modalBody>.card .grid.g3>div{background:var(--surface);border-radius:12px;padding:10px 12px;min-width:0}
+#modalBody>.card .grid.g3 .muted:first-child{font-size:12px;font-weight:600}
+#modalBody>.card .grid.g3 b{font-size:16px!important}
+[data-theme=dark] #modalBody>.card{background:rgba(255,255,255,.04)}
   </style>
 </head>
 <body>
@@ -1493,10 +1522,11 @@ function renderDetail(d) {
   }
   if (k === 'mutarabbi') {
     var q = d.profil, r = d.ringkas;
-    h += '<div class="flex between mb"><div><h3>' + esc(q.nama) + '</h3><div class="muted">' + esc(q.kelompok) + ' · Angkatan ' + esc(q.angkatan || '-') + '</div></div>' + (d.alert ? lvBadge(d.alert.level) : '<span class="badge b-hijau">Aman</span>') + '</div>';
-    if (d.alert) h += '<div class="notice">' + esc(d.alert.reasons.join(' · ')) + '</div>';
-    h += keluarDetailHtml(q);
-    h += '<div class="grid g4 mb"><div class="card"><div class="muted">Kehadiran</div><h2>' + fp(r.hadirPct) + '</h2></div><div class="card"><div class="muted">' + "Mu'asyirat" + '</div><h2>' + fp(r.muPct) + '</h2></div><div class="card"><div class="muted">Marhalah</div><h2 style="font-size:20px">' + esc(r.marhalah || '-') + '</h2></div><div class="card"><div class="muted">H/I/S/A</div><h2>' + r.Hadir + '/' + r.Izin + '/' + r.Sakit + '/' + r.Alfa + '</h2></div></div>';
+    h += '<div class="md-hero' + (q.jk === 'Akhwat' ? ' akhwat' : '') + '"><div class="ava">' + esc((q.nama || '?').trim().charAt(0).toUpperCase()) + '</div><div class="t"><h3>' + esc(q.nama) + '</h3><div class="muted">' + esc(String(q.kelompok || '').split(',')[0]) + ' · Angkatan ' + esc(q.angkatan || '-') + '</div></div>' + (d.alert ? lvBadge(d.alert.level) : '<span class="badge b-hijau">Aman</span>') + '</div>';
+    if (d.alert) h += '<div class="notice md-alert">⚠️ ' + esc(d.alert.reasons.join(' · ')) + '</div>';
+    var kelHtml = keluarDetailHtml(q), kelAtas = q.keluar || q.usul;
+    if (kelAtas) h += kelHtml;
+    h += '<div class="md-kpi"><div><small>Kehadiran</small><b>' + fp(r.hadirPct) + '</b></div><div><small>Mu\'asyirat</small><b>' + fp(r.muPct) + '</b></div><div><small>Marhalah</small><b>' + esc(r.marhalah || '-') + '</b></div><div><small>Hadir · Izin · Sakit · Alfa</small><b class="hisa"><span>' + r.Hadir + '</span><span>' + r.Izin + '</span><span>' + r.Sakit + '</span><span>' + r.Alfa + '</span></b></div></div>';
     h += taqwimMini(d.taqwim, q.id);
     h += tahfizhCard(d.tahfizh);
     if (d.hafalan && !d.tahfizh) h += '<div class="card mb"><div class="flex between"><b>🧠 Hafalan target marhalah</b><b>' + fp(d.hafalan.pct) + '</b></div>' + barRow(d.hafalan.pct) + '<div class="muted mt" style="font-size:13px">' + d.hafalan.lancar + ' dari ' + d.hafalan.surat + ' surat lancar/mutqin · ' + d.hafalan.ayat + '/' + d.hafalan.totalAyat + ' ayat</div></div>';
@@ -1506,7 +1536,8 @@ function renderDetail(d) {
       '<details class="mt"><summary class="chip" style="display:inline-block;cursor:pointer">Lihat indikator (' + nDone + '/' + d.indikator.length + ' tercapai)</summary><div class="legend mt">' + d.indikator.map(function (i) { return '<div>' + (i.done ? '✅' : '⬜') + ' <b>' + i.no + '.</b> ' + esc(i.indikator) + '</div>'; }).join('') + '</div></details>';
     if (d.catatan_ba && d.catatan_ba.length) h += '<h4 class="mt mb">Catatan dari berita acara</h4>' + d.catatan_ba.map(function (x) { return '<div class="li"' + openAttr('ba', x.id_ba) + '><div class="grow"><b>' + fmtDate(x.tanggal) + '</b><small style="white-space:pre-wrap">' + esc(x.teks) + '</small></div></div>'; }).join('');
     h += tindakLanjutHtml(d);
-    h += '<h4 class="mt mb">Riwayat Kehadiran</h4>' + tableHtml(['Tanggal', 'Status', 'Keterangan', 'Materi'], d.riwayat.map(function (x) { return '<tr' + openAttr('ba', x.id_ba) + '><td>' + fmtDate(x.tanggal) + '</td><td>' + stBadge(x.status) + '</td><td>' + esc(x.alasan || '') + '</td><td>' + esc(x.materi || '') + '</td></tr>'; }));
+    h += '<h4 class="mt mb">Riwayat Kehadiran</h4>' + (d.riwayat.length ? '<div class="md-riw">' + d.riwayat.map(function (x) { return '<div class="li"' + openAttr('ba', x.id_ba) + '><div class="grow"><b>' + fmtDate(x.tanggal) + '</b><small>' + esc(x.materi || 'Materi belum dicatat') + (x.alasan ? ' · ' + esc(x.alasan) : '') + '</small></div>' + stBadge(x.status) + '</div>'; }).join('') + '</div>' : '<div class="empty">Belum ada pertemuan.</div>');
+    if (!kelAtas && kelHtml) h += '<div class="md-foot">' + kelHtml + '</div>';
     return h;
   }
   if (k === 'ba') {
