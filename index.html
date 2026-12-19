@@ -976,6 +976,10 @@ body.multi-role #roleBtn{display:inline-flex}
 #modalBody>.card .grid.g3 .muted:first-child{font-size:12px;font-weight:600}
 #modalBody>.card .grid.g3 b{font-size:16px!important}
 [data-theme=dark] #modalBody>.card{background:rgba(255,255,255,.04)}
+
+.ms.need{border-color:#e0a526;background:#fff8e6;box-shadow:0 0 0 3px rgba(224,165,38,.18)}
+.mu-tab.need{border-color:#e0a526!important;background:#fff8e6}
+[data-theme=dark] .ms.need,[data-theme=dark] .mu-tab.need{background:rgba(224,165,38,.12)}
   </style>
 </head>
 <body>
@@ -1270,6 +1274,10 @@ function enterApp() {
   // navigasi bawah (ponsel): semua hub (5–6 ikon)
   $('#bottomnav').innerHTML = navGroupedHtml(u.role, (location.hash || '').replace('#/', ''));
   renderFab();
+  if (S.deep && S.deep.p === 'alert') {   // tautan "Buka Early Alert" dari bot
+    S.deep = { p: 'dashboard', d: '' };
+    if (u.role === 'admin') setTimeout(function () { try { showDetail('list_alerts'); } catch (e) { } }, 1600);
+  }
   if (S.deep && items.some(function (n) { return n[0] === S.deep.p; })) {   // tautan dari bot Telegram (?p=...&d=...)
     var dp = S.deep; S.deep = null;
     if (dp.p === 'ba' && /^\d{4}-\d{2}-\d{2}$/.test(dp.d || '')) S.baDate = dp.d;
@@ -1497,7 +1505,7 @@ function alertBadges(m, k) { return (m.merah ? '<span class="badge b-merah">' + 
 function tindakLanjutHtml(d) {
   var q = d.profil, canAdd = S.user.role === 'admin' || q.murabbi_id === S.user.user_id;
   var h = '<h4 class="mt mb">Tindak Lanjut / Catatan Pembinaan ' + (d.alert ? tlBadge(d.alert) : '') + '</h4>';
-  if (canAdd) h += '<div class="card mb"><div class="row"><div class="field"><label>Jenis</label><select id="tlJenis">' + ['Dihubungi', 'Dikunjungi', 'Dinasihati', 'Dijadwalkan ulang', 'Lainnya'].map(function (j) { return '<option>' + j + '</option>'; }).join('') + '</select></div><div class="field"><label>Status</label><select id="tlStatus"><option>Proses</option><option>Selesai</option></select></div></div><div class="field"><label>Catatan</label><textarea id="tlCatatan" maxlength="500" placeholder="Apa yang dilakukan, hasilnya, dan rencana berikutnya…"></textarea></div><button class="btn btn-gold btn-sm" data-tl-save="' + esc(q.id) + '">Simpan catatan</button></div>';
+  if (canAdd) h += '<div class="card mb"><div class="row"><div class="field"><label>Jenis</label><select id="tlJenis">' + ['Dihubungi', 'Bertemu langsung', 'Dikunjungi', 'Fardiyah', 'Dinasihati', 'Dijadwalkan ulang', 'Lainnya'].map(function (j) { return '<option>' + j + '</option>'; }).join('') + '</select></div><div class="field"><label>Status</label><select id="tlStatus"><option>Proses</option><option>Selesai</option></select></div></div><div class="field"><label>Catatan</label><textarea id="tlCatatan" maxlength="500" placeholder="Apa yang dilakukan, hasilnya, dan rencana berikutnya…"></textarea></div><button class="btn btn-gold btn-sm" data-tl-save="' + esc(q.id) + '">Simpan catatan</button></div>';
   return h + (d.tindak_lanjut.length ? d.tindak_lanjut.map(function (t) { return '<div class="li" style="cursor:default"><div class="grow"><b>' + esc(t.jenis) + ' <span class="muted" style="font-weight:500">· ' + esc(t.tanggal) + ' · ' + esc(t.oleh) + '</span></b><small>' + esc(t.catatan) + '</small></div><span class="badge ' + (t.status === 'Selesai' ? 'b-Hadir' : 'b-kuning') + '">' + esc(t.status) + '</span></div>'; }).join('') : '<div class="empty">Belum ada catatan tindak lanjut.</div>');
 }
 function renderDetail(d) {
@@ -2709,7 +2717,7 @@ function pageMuasyirat() {
     if (!b.mutarabbi.length) return page('<div class="card empty">Belum ada mutarabbi terdaftar pada akun Anda.</div>');
     var marhalah = Object.keys(b.itemsBy), model = {}, order = b.mutarabbi.map(function (m) { return m.id; }), dirty = false, lastDate = S.muDate || todayStr();
     b.mutarabbi.forEach(function (m) { model[m.id] = { nama: m.nama, marhalah: m.marhalah, own: {}, locked: {}, had: false }; });
-    var view = S.muView || 'indikator', cur = order[0], selMar = S.muMar && marhalah.indexOf(S.muMar) >= 0 ? S.muMar : '', selNo = S.muNo || {};
+    var sapa = 'Ustadz', perlu = {}, view = S.muView || 'indikator', cur = order[0], selMar = S.muMar && marhalah.indexOf(S.muMar) >= 0 ? S.muMar : '', selNo = S.muNo || {};
     var kosong = marhalah.filter(function (t) { return !b.itemsBy[t].length; });
     var h = reminderBanner(b.muStatus, true);
     if (kosong.length) h += '<div class="notice bad">Indikator untuk marhalah "' + esc(kosong.join(', ')) + '" belum ada di sheet Checklist_Items. Minta admin menjalankan importLegacy().</div>';
@@ -2762,7 +2770,7 @@ function pageMuasyirat() {
     }
     function renderSantri() {
       var m = model[cur], its = items(cur), c = count(cur), idx = order.indexOf(cur);
-      var tabs = '<div class="mu-tabs">' + order.map(function (id) { var cc = count(id); return '<button type="button" class="mu-tab ' + (id === cur ? 'on' : '') + '" data-m="' + id + '"><b>' + esc(model[id].nama.split(' ').slice(0, 2).join(' ')) + '</b><small>' + cc.n + '/' + cc.t + ' · ' + pctOf(id) + '%</small></button>'; }).join('') + '</div>';
+      var tabs = '<div class="mu-tabs">' + order.map(function (id) { var cc = count(id); return '<button type="button" class="mu-tab ' + (id === cur ? 'on' : '') + (perlu[id] && !Object.keys(model[id].own).length ? ' need' : '') + '" data-m="' + id + '"><b>' + esc(model[id].nama.split(' ').slice(0, 2).join(' ')) + '</b><small>' + cc.n + '/' + cc.t + ' · ' + pctOf(id) + '%</small></button>'; }).join('') + '</div>';
       var list = its.length ? '<div class="ind-list">' + its.map(function (i) {
         var lk = !!m.locked[i.no], on = lk || !!m.own[i.no];
         return '<label class="ind' + (lk ? ' lk' : '') + (on ? ' on' : '') + '"><input type="checkbox" data-i="' + i.no + '"' + (on ? ' checked' : '') + (lk ? ' disabled' : '') + '><span class="no">' + i.no + '</span><span class="tx">' + esc(i.indikator) + (lk ? '<span class="lk-tag">🔒 sudah tercapai sebelumnya</span>' : '') + (!on && m.usul && m.usul[i.no] ? '<span class="us-tag">💡 Usulan aplikasi: ' + esc(m.usul[i.no]) + '</span>' : '') + '</span></label>';
@@ -2793,7 +2801,7 @@ function pageMuasyirat() {
       hh += '<div class="mu-sub"><span>Centang santri yang sudah mencapai</span>' + (bebas.length ? '<button type="button" class="btn btn-sm" id="muAll">' + (semua ? 'Kosongkan' : 'Pilih semua') + '</button>' : '') + '</div>';
       hh += '<div class="mu-santri">' + ids.map(function (id) {
         var m = model[id], lk = !!m.locked[no], on = lk || !!m.own[no], us = !on && m.usul && m.usul[no];
-        return '<label class="ms' + (on ? ' on' : '') + (lk ? ' lk' : '') + '"><input type="checkbox" data-m="' + id + '"' + (on ? ' checked' : '') + (lk ? ' disabled' : '') + '><span class="ck-box" aria-hidden="true"></span><span class="ms-t"><b>' + esc(m.nama) + '</b><small>' + (lk ? '🔒 sudah tercapai sebelumnya' : us ? '💡 usulan aplikasi: ' + esc(m.usul[no]) : count(id).n + '/' + count(id).t + ' indikator tercapai') + '</small></span></label>';
+        return '<label class="ms' + (on ? ' on' : '') + (lk ? ' lk' : '') + (perlu[id] && !lk && !Object.keys(m.own).length ? ' need' : '') + '"><input type="checkbox" data-m="' + id + '"' + (on ? ' checked' : '') + (lk ? ' disabled' : '') + '><span class="ck-box" aria-hidden="true"></span><span class="ms-t"><b>' + esc(m.nama) + '</b><small>' + (lk ? '🔒 sudah tercapai sebelumnya' : us ? '💡 usulan aplikasi: ' + esc(m.usul[no]) : count(id).n + '/' + count(id).t + ' indikator tercapai') + '</small></span></label>';
       }).join('') + '</div>';
       hh += '<div class="mu-nav"><button type="button" class="btn" id="muPrevI"' + (idx <= 0 ? ' disabled' : '') + '>← Indikator ' + (idx > 0 ? its[idx - 1].no : '') + '</button><button type="button" class="btn" id="muNextI"' + (idx >= its.length - 1 ? ' disabled' : '') + '>Indikator ' + (idx < its.length - 1 ? its[idx + 1].no : '') + ' →</button></div>';
       $('#muBody').innerHTML = hh;
@@ -2846,7 +2854,7 @@ function pageMuasyirat() {
           ((r.usulan || {})[id] || []).forEach(function (u) { m.usul[u.no] = u.alasan; });
           own.forEach(function (n) { m.own[n] = 1; }); lk.forEach(function (n) { m.locked[n] = 1; });
         });
-        dirty = false; renderBody();
+        sapa = r.sapa || sapa; perlu = {}; dirty = false; renderBody();
       }).catch(function (e) { toast(e.message, 'err'); });
     }
     $('#muDate').onchange = function () {
@@ -2867,12 +2875,24 @@ function pageMuasyirat() {
         var m = model[id], all = Object.keys(m.locked).concat(Object.keys(m.own)).map(Number), e = { mutarabbi_id: id, items: all };
         if (Object.keys(m.own).length || m.had) entries.push(e); else zeros.push(e);
       });
-      var ask = zeros.length ? choiceBox('Mutarabbi tanpa capaian baru', zeros.length + ' mutarabbi tidak punya capaian baru pekan ini. Tandai sebagai "sudah dicek" (tanpa tambahan), atau lewati dulu (belum dihitung terisi)?', [{ label: 'Tandai sudah dicek', value: 'zero', cls: 'btn-gold' }, { label: 'Lewati', value: 'skip' }, { label: 'Batal', value: null }]) : Promise.resolve('skip');
+      // Hitungan untuk konfirmasi: santri dianggap sudah bila ada centang baru, atau (tampilan per indikator) sudah tercapai sebelumnya.
+      var belum = zeros.filter(function (z) {
+        var m = model[z.mutarabbi_id]; if (view !== 'indikator') return true;
+        var no = selNo[m.marhalah]; return !(no && m.locked[no]);
+      });
+      var nCek = order.length - belum.length;
+      var ask = belum.length ? choiceBox('Baru ' + nCek + ' dari ' + order.length + ' santri yang dicentang', (sapa || 'Ustadz') + ' yakin ingin menyimpan sekarang? Santri yang tidak dicentang berarti belum mencapai indikator ini.', [{ label: 'Lengkapi dulu', value: 'lengkapi' }, { label: 'Ya, simpan', value: 'simpan', cls: 'btn-gold' }]) : Promise.resolve('simpan');
       ask.then(function (ch) {
-        if (ch === null) return;
-        if (ch === 'zero') entries = entries.concat(zeros);
-        if (!entries.length) { toast('Belum ada capaian baru yang dicentang.', 'warn'); return; }
-        doSave(entries);
+        if (ch === 'lengkapi' || ch == null) {
+          perlu = {}; belum.forEach(function (z) { perlu[z.mutarabbi_id] = 1; });
+          if (view === 'santri' && belum.length) cur = belum[0].mutarabbi_id;
+          if (view === 'review' || view === 'matrix') view = 'indikator';
+          renderBody(); info();
+          var el = $('.ms.need, .mu-tab.need'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (belum.length) toast(belum.length + ' santri yang belum dicentang ditandai kuning.', 'info');
+          return;
+        }
+        doSave(entries.concat(zeros));
       });
     };
   });

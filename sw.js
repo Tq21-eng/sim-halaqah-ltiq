@@ -1,6 +1,6 @@
 /* Service worker SIM-HALAQAH (Vercel): menyimpan tampilan aplikasi & ikon agar cepat dibuka dan bisa dipasang di layar utama.
    Data selalu diambil langsung dari server Apps Script (tidak pernah disimpan di sini). */
-const VERSI = 'simhalaqah-vc-2026-12-14b';
+const VERSI = 'simhalaqah-vc-2026-12-19';
 const BERKAS = ['/', '/manifest.webmanifest', '/logo.png', '/favicon.png', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSI).then(c => c.addAll(BERKAS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== VERSI).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
