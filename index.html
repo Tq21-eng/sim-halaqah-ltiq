@@ -1116,6 +1116,8 @@ button.pl{cursor:pointer}
 .bc-bawah{display:flex;flex-wrap:wrap;gap:20px;margin-top:20px}.bc-bawah>.card{flex:1 1 340px;min-width:0;margin:0}
 @media(min-width:1101px){.bc-grid{align-items:stretch}.bc-side{position:static}.bc-side>.card{flex:1;height:100%;display:flex;flex-direction:column}.bc-side .tg-chat{flex:1;max-height:none;overflow:visible}.tg-lekat{position:sticky;top:16px}}
 [data-theme=dark] .notice{color:#fcd34d}[data-theme=dark] .notice.ok{color:#86efac}[data-theme=dark] .notice.bad{color:#fca5a5}
+.ar3-b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:10px 16px;align-items:center}.ar3-b small{display:block;margin-top:3px}
+@media(max-width:600px){.ar3-b{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -2355,10 +2357,11 @@ function pageArsip() {
     '<div class="hint" id="arHari"></div>' +
     '<div class="ar-isi"><b>Isi file:</b> Ringkasan per kelompok · Berita acara · Presensi per santri · Mu\'asyirat per indikator · Mutaba\'ah harian santri · Wasilah tarbiyah · Tindak lanjut · Data santri.' + (S.jk ? ' <b>Filter: ' + esc(S.jk) + '</b>' : '') + '</div>' +
     '<button type="button" class="btn btn-maroon ar-big" id="arUnduh">⬇ Unduh Excel</button></section>' +
+    '<section class="card mt" id="ar3">' + sk(3, 48) + '</section>' +
     '<section class="card mt" id="arRawat">' + sk(3, 60) + '</section><section class="card mt" id="arSheet">' + sk(3, 44) + '</section></div>' +
     '<div><section class="card" id="arSimpan">' + sk(4, 40) + '</section><section class="card mt" id="arAlamat">' + sk(2, 40) + '</section><section class="card mt"><h4 style="margin:0 0 8px">Saran rutin admin</h4><ul class="ar-saran">' +
     '<li>Saat pengingat bulanan datang: buka halaman ini, tekan <b>Rawat sekarang</b> bila status kuning/merah.</li><li>Tiap akhir bulan: unduh <i>Bulan kalender lalu</i> sebagai arsip laporan.</li>' +
-    '<li>Tiap akhir semester: unduh <i>Semester berjalan</i>, simpan di Drive lembaga.</li><li>File <b>Arsip SIM-HALAQAH per tahun</b> jangan dihapus atau diganti nama; unduhan Excel membacanya.</li></ul></section></div></div>');
+    '<li>Arsip Excel tiap 3 bulan masuk ke Drive lembaga <b>otomatis</b>. Bila ada berita acara susulan untuk triwulan lama, tekan <b>Perbarui</b>.</li><li>File <b>Arsip SIM-HALAQAH per tahun</b> jangan dihapus atau diganti nama; unduhan Excel membacanya.</li></ul></section></div></div>');
   function hitung() {
     var a = $('#arDari').value, b = $('#arSampai').value; S.ar.dari = a; S.ar.sampai = b;
     var n = a && b ? Math.round((new Date(b) - new Date(a)) / 864e5) + 1 : 0;
@@ -2374,6 +2377,24 @@ function pageArsip() {
       toast('Excel siap: ' + d.jumlah.ba + ' berita acara, ' + d.jumlah.presensi + ' presensi, ' + d.jumlah.mutabaah + ' isian mutaba\'ah.', 'ok');
     }).catch(function (e) { toast(e.message, 'err'); }).then(function () { btn.disabled = false; btn.innerHTML = old; });
   };
+  function arsip3(d) {
+    var F = d.folder, n = function (x) { return Number(x || 0).toLocaleString('id-ID'); };
+    $('#ar3').innerHTML = '<div class="ar-h"><span class="ar-ic">🗂</span><div class="grow"><h3 style="margin:0">Arsip otomatis tiap 3 bulan</h3><div class="muted" style="font-size:13.5px">Isinya sama dengan Unduh Excel, disimpan sendiri ke folder Drive. Data di aplikasi tidak dihapus. Admin mendapat kabar lewat Telegram.</div></div></div>' +
+      '<div class="ar-note ' + (F.ok && !d.galat ? 'hijau' : 'merah') + '">' + (F.ok ? '📂 Folder: <b>' + esc(F.nama) + '</b> · arsip berikutnya <b>' + fmtDate(d.berikut) + '</b>' : '⚠️ ' + esc(F.pesan)) + (F.ok && d.galat ? '<br>⚠️ Percobaan terakhir gagal: ' + esc(d.galat) : '') + '</div>' +
+      (d.daftar.length ? d.daftar.map(function (q) {
+        var r = q.arsip;
+        return '<div class="ar-box ar3-b"><div><b>' + esc(q.label) + '</b> <span class="badge ' + (r ? (r.final ? 'b-hijau' : 'b-kuning') : '') + '">' + (r ? (r.final ? 'Tersimpan' : 'Sementara') : (q.berjalan ? 'Berjalan' : 'Belum diarsipkan')) + '</span><small class="muted">' + esc(q.bulan) + (r ? ' · data s.d. ' + fmtDate(r.sampai) + ' · ' + n(r.jumlah.ba) + ' berita acara, ' + n(r.jumlah.presensi) + ' presensi' : '') + '</small></div>' +
+          '<div class="flex">' + (r ? '<a class="btn btn-sm" href="' + esc(r.url) + '" target="_blank" rel="noopener">Buka ↗</a>' : '') + '<button type="button" class="btn btn-sm" data-a3="' + q.id + '">' + (r ? 'Perbarui' : 'Arsipkan sekarang') + '</button></div></div>';
+      }).join('') : '<div class="empty">Belum ada berita acara untuk diarsipkan.</div>') +
+      '<details class="mt"><summary class="muted" style="cursor:pointer">Folder tujuan</summary><div class="field mt"><label for="a3Url">Tautan folder Google Drive</label><input id="a3Url" type="url" value="' + esc(F.url) + '"></div><div class="flex"><button type="button" class="btn btn-maroon" id="a3Simpan">Simpan folder</button><a class="btn" href="' + esc(F.url) + '" target="_blank" rel="noopener">Buka folder ↗</a></div></details>';
+    function kerja(btn, fn, p, msg) {
+      var old = btn.innerHTML, semua = $$('#ar3 button'); semua.forEach(function (b) { b.disabled = true; }); btn.innerHTML = '<span class="spinner"></span> ' + msg;
+      call(fn, p).then(function (r) { sfx.success(); toast(r.pesan, 'ok', 7000); arsip3(r.info); }).catch(function (e) { toast(e.message, 'err', 9000); semua.forEach(function (b) { b.disabled = false; }); btn.innerHTML = old; });
+    }
+    $$('#ar3 [data-a3]').forEach(function (b) { b.onclick = function () { kerja(b, 'arsip3Buat', { id: b.getAttribute('data-a3') }, 'Mengarsipkan… (bisa 1 menit)'); }; });
+    $('#a3Simpan').onclick = function () { kerja(this, 'arsip3Folder', { url: $('#a3Url').value }, 'Memeriksa folder…'); };
+  }
+  call('arsip3Info', {}).then(arsip3).catch(function (e) { if ($('#ar3')) $('#ar3').innerHTML = '<h3>Arsip otomatis tiap 3 bulan</h3><div class="empty">Fitur ini aktif setelah Code.gs terbaru dipasang di Apps Script.<br><small>' + esc(e.message) + '</small></div>'; });
   function render(k) {
     var lbl = { hijau: ['Sehat', 'b-hijau'], kuning: ['Perlu dirawat', 'b-kuning'], merah: ['Segera dirawat', 'b-merah'] }[k.status];
     var sm = k.sampah, nS = sm.barisKosong + sm.sheetKosong.length + sm.sheetLama.length, n = function (x) { return Number(x).toLocaleString('id-ID'); };
