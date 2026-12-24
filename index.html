@@ -1003,6 +1003,119 @@ button.pl{cursor:pointer}
 .pl.todo .t b,.pl.todo .pl-d b{color:var(--red)}.pl.dim{opacity:.7}.pl-go{font-size:20px;color:var(--muted)}
 .per-hint{margin:0 4px 18px}
 #lbJ button.on{background:var(--emerald)!important;color:#fff!important}
+
+/* ============================================================
+ *  TATA LETAK SIMETRIS (24 Des 2026): satu lebar untuk semua, tepi kiri-kanan lurus, kartu terisi
+ * ============================================================ */
+:root{--lebar:1600px}
+#page,#page[data-r],#hubTabs,#topbar{max-width:var(--lebar)!important;width:100%}
+/* tab */
+.hub-tabs{display:flex;width:100%}
+.hub-tab{flex:1 0 auto;text-align:center;justify-content:center}
+/* bar atas */
+@media(min-width:821px){
+  #topbar{flex-wrap:nowrap;gap:12px 20px}
+  #topbar .app-head{flex:none}
+  #topbar>.flex{flex:1;flex-wrap:nowrap;gap:10px;min-width:0}
+  #topbar>.flex>*{flex:1 1 auto;justify-content:center}
+  #topbar .userchip{flex:2 1 auto;min-width:0}
+  #topbar .userchip>div:last-child{min-width:0}
+  #topbar .userchip b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #topbar .btn-sm,#topbar #jkSel{min-height:46px;white-space:nowrap}
+}
+@media(min-width:821px) and (max-width:1240px){#topbar{flex-direction:column;align-items:stretch}#topbar>.flex{width:100%}}
+@media(max-width:820px){
+  #topbar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px!important;align-items:center}
+  #topbar>.flex{display:contents}
+  #topbar .app-head{grid-row:1;grid-column:1/-1;min-width:0;padding-right:104px}
+  #menuBtn{grid-row:1;grid-column:2;justify-self:end}
+  #jkSel,#roleBtn{grid-row:2;width:100%;max-width:none!important;min-height:44px!important;font-size:14.5px!important;justify-content:center}
+  #jkSel{grid-column:1;padding:8px 34px 8px 14px!important}#roleBtn{grid-column:2}
+  #jkSel:is(.hidden,[style*=none])~#roleBtn{grid-column:1/-1}
+  body:not(.multi-role) #jkSel{grid-column:1/-1}
+  #roleBtn .hide-m{display:inline}
+  .app-head h1{overflow:visible;font-size:clamp(16px,4.7vw,20px)!important}
+  .app-head .ah-sub b{max-width:none!important}
+}
+/* tombol & filter terbagi rata */
+#page .chips{gap:8px}
+#page .chips>.chip,#page .chips>button{flex:1 1 auto;justify-content:center;text-align:center}
+#page .flex:not(.between)>.btn{flex:1 1 auto;justify-content:center}
+#page .flex:not(.between)>select{flex:1 1 170px}
+#page td .flex{gap:6px}
+.view-toggle,.seg{display:flex;width:100%}.view-toggle button,.seg button{flex:1 1 auto}
+@media(min-width:821px){.pres-row .seg{width:auto;min-width:380px}}
+@media(max-width:820px){#page .flex.between>.btn{flex:1 1 auto;justify-content:center}.row{gap:0 12px}}
+/* teks penjelasan rata kanan-kiri; nama, label, dan angka tetap rata kiri */
+#page p,#page .hint,#page .notice,#page .step-head .muted,#page .ad-sub,.modal p{text-align:justify;text-justify:inter-word;hyphens:auto}
+#page .empty,#page .empty p,#page .tg-bubble,#page .cap{text-align:center}#page .tg-bubble{text-align:left}
+/* kartu sama tinggi & terisi */
+.grid{align-items:stretch}
+.ad-card{display:flex;flex-direction:column}
+.ad-card .vbars{flex:1 1 auto;min-height:210px;height:auto;padding-top:34px;gap:clamp(6px,1.2vw,18px)}
+.vb .col{max-width:none;background:#a9d3c3}
+.vb .tipv{opacity:1;background:none;color:var(--text);font-size:12.5px;top:-24px;padding:0}
+.vb.on .tipv,.vb:hover .tipv{color:var(--text)}
+[data-theme=dark] .vb .col{background:#2c5d4d}.vb.on .col{background:var(--emerald)}[data-theme=dark] .vb.on .col{background:#3fae86}
+.ad-card .donut-wrap{flex:1;min-height:0!important;justify-content:center;align-content:center}
+.donut{width:min(230px,100%);height:auto;aspect-ratio:1}
+.lg{min-width:190px;gap:14px;font-size:14.5px}
+.health{flex:1;justify-content:space-between}
+.hl{flex:1}
+.mb-grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr)!important}
+@media(max-width:1100px){.mb-grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.mb-grid3>:last-child{grid-column:1/-1}}
+@media(max-width:560px){.mb-grid3{grid-template-columns:1fr!important}}
+/* Beranda murabbi */
+.per-duo{display:grid;gap:16px;margin-bottom:26px}
+.per-duo .bm-meet.per,.per-duo .per-list{margin-bottom:0}
+.per-duo .per-list{display:flex;flex-direction:column;padding:16px 20px 8px}
+.per-duo .per-list h3{margin:0 0 4px;font-size:16px}
+.per-duo .per-list .pl{flex:1}
+@media(min-width:981px){.per-duo.d1{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.per-duo.d2{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+  .per-duo.d0 .pls,.per-duo.d3 .pls{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0 22px}.per-duo.d0 .pls .pl,.per-duo.d3 .pls .pl{border-top:0}}
+.pls{display:flex;flex-direction:column;flex:1}
+@media(max-width:980px){.bm-meet.per.satu{grid-auto-columns:100%}}
+.meet .m-mat{min-height:0}.meet .m-abs{flex:1}
+/* Eksplorasi: ringkasan selebar halaman */
+.ex-sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.ex-sum>div{background:var(--soft-2);border-radius:14px;padding:13px 16px;min-width:0}
+.ex-sum small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}.ex-sum b{font-size:24px;letter-spacing:-.02em}
+.ex-bar{display:flex;height:12px;border-radius:8px;overflow:hidden;background:var(--soft-2);margin-top:14px}.ex-bar i{display:block;height:100%}
+@media(max-width:600px){.ex-sum{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ex-sum>:first-child{grid-column:1/-1}}
+.nw{white-space:nowrap}
+/* tabel → daftar ringkas di HP */
+@media(max-width:600px){
+  .tbl-wrap.rs{border:0;border-radius:0;overflow:visible}
+  .rs table,.rs tbody{display:block}.rs thead{display:none}
+  .rs tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;padding:13px 0;border-top:1px solid var(--line)}
+  .rs tbody tr:first-child{border-top:0}
+  .rs td{display:block;border:0!important;padding:0!important;min-width:0!important;font-size:14.5px;overflow-wrap:anywhere}
+  .rs td:empty{display:none}
+  .rs td[data-l]:not([data-l=""])::before{content:attr(data-l);display:block;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .rs td:first-child{grid-column:1/-1;font-size:15.5px}.rs td:first-child::before{display:none!important}
+  .rs tr:not(:has(>td:first-child>input[type=checkbox]))>td:last-child:nth-child(even){grid-column:1/-1}
+  .rs tr:has(>td:first-child>input[type=checkbox]){position:relative;padding-left:40px}
+  .rs tr:has(>td:first-child>input[type=checkbox])>td:first-child{position:absolute;grid-column:auto;left:4px;top:14px}
+  .rs tr:has(>td:first-child>input[type=checkbox])>td:nth-child(2){grid-column:1/-1;font-size:15.5px}
+  .rs tr:has(>td:first-child>input[type=checkbox])>td:nth-child(2)::before{display:none!important}
+  .rs tr:has(>td:first-child>input[type=checkbox])>td:last-child:nth-child(odd){grid-column:1/-1}
+  .seg button,.view-toggle button{flex:1 1 0;min-width:0;white-space:normal;line-height:1.2;font-size:13px;padding:6px 4px!important}
+  #page .flex.between>.btn{margin-left:0!important}
+}
+@media(min-width:601px) and (max-width:820px){.row{gap:0 14px!important}.row>*{min-width:calc(50% - 7px)!important}}
+#page .tbl-wrap:not(.card *){background:var(--surface)}
+@media(max-width:600px){#page .tbl-wrap.rs:not(.card *){border-radius:18px;padding:4px 16px}}
+@media(min-width:601px){.tbl-wrap th{white-space:normal;line-height:1.35}}
+/* tombol simpan selebar kartu; bilah aksi terbagi dua */
+#page .card>.btn,#page .card>form>.btn,#page .card>form .btn-lg{width:100%;justify-content:center}
+.actionbar .ab-info{flex:1;justify-content:space-between}
+@media(min-width:821px){.actionbar{flex-wrap:nowrap}.actionbar .btn{flex:1}}
+#rkOut .kpi{padding:8px 0 14px;cursor:default;gap:2px;transform:none!important;box-shadow:none!important}#rkOut .kpi .cap{text-align:left}
+#page[data-r=akun] .card{display:flex;flex-direction:column}#page[data-r=akun] #pwForm{flex:1;display:flex;flex-direction:column;justify-content:space-between}#page[data-r=akun] #tgHint{flex:1}
+.li>.grow{flex:1 1 auto;min-width:0}
+.bc-bawah{display:flex;flex-wrap:wrap;gap:20px;margin-top:20px}.bc-bawah>.card{flex:1 1 340px;min-width:0;margin:0}
+@media(min-width:1101px){.bc-grid{align-items:stretch}.bc-side{position:static}.bc-side>.card{flex:1;height:100%;display:flex;flex-direction:column}.bc-side .tg-chat{flex:1;max-height:none;overflow:visible}.tg-lekat{position:sticky;top:16px}}
+[data-theme=dark] .notice{color:#fcd34d}[data-theme=dark] .notice.ok{color:#86efac}[data-theme=dark] .notice.bad{color:#fca5a5}
   </style>
 </head>
 <body>
@@ -1367,9 +1480,32 @@ function lvBadge(l) { return '<span class="badge b-' + l + '"><i class="dot ' + 
 function stBadge(s) { return '<span class="badge b-' + esc(s) + '">' + esc(s) + '</span>'; }
 function barRow(p) { return '<div class="bar"><i style="width:' + Math.max(0, Math.min(100, p || 0)) + '%"></i></div>'; }
 function openAttr(kind, id, f) { return ' data-open="' + kind + '" data-id="' + esc(id || '') + '"' + (f ? ' data-f="' + encodeURIComponent(JSON.stringify(f)) + '"' : ''); }
+/* Kisi rata: jumlah kolom dipilih menurut isi, dan baris terakhir direntang sampai tepi kanan */
+var RATA = [['.bm-santri', 280, 6], ['.per-duo .bm-meet.per', 270, 5, 981], ['.bc-tiles', 150, 6], ['.ar-preset', 140, 6], ['.ar-stat', 130, 6]];
+function rataKisi() {
+  $$('.tbl-scroll,#rgTable,.tbl-wrap', $('#page')).forEach(function (w) {
+    var t = w.querySelector(':scope>table'); if (!t || t.classList.contains('lbl') || w.classList.contains('rs') || w.closest('.matrix')) return;
+    var L = Array.prototype.map.call(t.querySelectorAll('thead th'), function (x) { return x.textContent.trim(); });
+    $$('tbody tr', t).forEach(function (r) { Array.prototype.forEach.call(r.cells, function (c, i) { c.setAttribute('data-l', L[i] || ''); }); });
+    t.classList.add('lbl'); w.classList.add('rs');
+  });
+  var tb = $('.hub-tab.on, .hub-tab.active'); if (tb && tb.parentNode.scrollWidth > tb.parentNode.clientWidth) tb.parentNode.scrollLeft = tb.offsetLeft - tb.parentNode.offsetLeft - (tb.parentNode.clientWidth - tb.offsetWidth) / 2;
+  RATA.forEach(function (R) { $$(R[0], $('#page')).forEach(function (el) {
+    var K = Array.prototype.filter.call(el.children, function (x) { return x.offsetParent !== null; }), n = K.length, w = el.clientWidth; if (!n || !w) return;
+    if (R[3] && window.innerWidth < R[3]) { el.style.gridTemplateColumns = ''; K.forEach(function (x) { x.style.gridColumn = ''; }); return; }
+    var gap = parseFloat(getComputedStyle(el).columnGap) || 0, mx = Math.max(1, Math.min(n, R[2], Math.floor((w + gap) / (R[1] + gap)))), best = mx, skor = -1;
+    for (var c = mx; c >= Math.max(1, Math.ceil(mx / 2)); c--) { var sisa = n % c, v = sisa ? sisa / c - .01 * (mx - c) : 1.01 - .01 * (mx - c); if (c === 1 && mx > 1) continue; if (v > skor) { skor = v; best = c; } }
+    var r = n % best, T = r ? best * r : best, tpl = 'repeat(' + T + ',minmax(0,1fr))';
+    if (el.style.gridTemplateColumns !== tpl) el.style.gridTemplateColumns = tpl;
+    if (r) el.style.columnGap = ''; K.forEach(function (x, i) { x.style.gridColumn = r ? 'span ' + (i >= n - r ? best : r) : ''; });
+  }); });
+}
+(function () { var t = 0, j = function () { cancelAnimationFrame(t); t = requestAnimationFrame(rataKisi); }; window.addEventListener('resize', j); document.addEventListener('DOMContentLoaded', function () { if ($('#page')) new MutationObserver(j).observe($('#page'), { childList: true, subtree: true }); j(); }); if (document.readyState !== 'loading' && $('#page')) new MutationObserver(j).observe($('#page'), { childList: true, subtree: true }); })();
 function tableHtml(head, rows) {
   if (!rows.length) return '<div class="empty">Tidak ada data.</div>';
-  return '<div class="tbl-wrap"><table><thead><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
+  var lab = head.map(function (h) { return String(h).replace(/<[^>]*>/g, '').trim(); });
+  rows = rows.map(function (r) { var k = 0; return r.replace(/<td([^>]*)>/g, function (m, a) { var c = /colspan="?(\d+)/.exec(a), l = lab[k] || ''; k += c ? +c[1] : 1; return '<td' + a + ' data-l="' + l.replace(/"/g, '&quot;') + '">'; }); });
+  return '<div class="tbl-wrap rs"><table><thead><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
 }
 /* ---- Leaderboard mu'asyirat: dibedakan jenis kelamin, marhalah, angkatan ---- */
 function lbShell() {
@@ -1719,13 +1855,16 @@ function perSection(d) {
     '<div class="per-sum"><div class="ps-num"><b>' + pr.terlaksana + '</b><span>/' + pr.target + '</span><small>pertemuan terlaksana</small></div><div class="ps-bar"><div class="ps-track">' +
     pr.pertemuan.map(function (x) { return '<i class="' + x.status + '" title="' + esc(fmtHari(x.jumat)) + '"></i>'; }).join('') + '</div><div class="ps-leg"><span><i class="terlaksana"></i>' + pr.terlaksana + ' terlaksana</span>' + (pr.belum ? '<span class="warn"><i class="belum"></i>' + pr.belum + ' kosong</span>' : '') + (pr.libur ? '<span><i class="libur"></i>' + pr.libur + ' libur/wasilah</span>' : '') + (pr.akan ? '<span><i class="akan"></i>' + pr.akan + ' akan datang</span>' : '') + '</div></div></div></div>';
   var head = function (x, i, st) { var dp = dParts(x.jumat); return '<div class="m-top"><div class="m-date"><div class="m-day"><b>' + dp.tg + '</b><small>' + dp.bl + '</small></div><div><div class="m-lbl">Pertemuan ke-' + (i + 1) + '</div><small class="muted">' + esc(fmtHari(x.jumat)) + '</small></div></div>' + st + '</div>'; };
-  if (k === 0) return h + '<div class="bm-meet per">' + pr.pertemuan.map(function (x, i) {
+  var nk = k === 0 ? pr.pertemuan.filter(function (x) { return x.ba || x.status === 'belum'; }).length : 0, sisa = k === 0 ? pr.pertemuan.filter(function (x) { return !x.ba && x.status !== 'belum'; }) : [];
+  if (k === 0) return h + '<div class="per-duo d' + (sisa.length ? Math.min(nk, 3) : 3) + '">' + (nk ? '<div class="bm-meet per' + (nk === 1 ? ' satu' : '') + '">' : '') + pr.pertemuan.map(function (x, i) {
     if (x.ba) return meetCard(x.ba, i, 'Pertemuan ke-' + (i + 1), false);
     if (x.status === 'belum') return '<article class="card meet todo rise" style="--d:' + i + '">' + head(x, i, '<span class="m-st warn">Kosong</span>') +
       '<p class="muted" style="margin:0;font-size:13.5px;line-height:1.5">Belum ada berita acara untuk pekan ini.</p><button type="button" class="btn btn-gold" data-isiba="' + esc(x.jumat) + '">📝 Isi berita acara</button></article>';
-    if (x.status === 'libur') return '<article class="card meet akan rise" style="--d:' + i + '">' + head(x, i, '<span class="m-st lib">' + libTxt(x.libur) + '</span>') + '<p class="muted" style="margin:0;font-size:13.5px">' + esc(x.libur.catatan) + '. Berita acara tidak perlu diisi.</p></article>';
-    return '<article class="card meet akan rise" style="--d:' + i + '">' + head(x, i, '<span class="m-st">Akan datang</span>') + '<p class="muted" style="margin:0;font-size:13.5px">Jadwal halaqah berikutnya. Berita acara diisi setelah pertemuan.</p></article>';
-  }).join('') + '</div>';
+    return '';
+  }).join('') + (nk ? '</div>' : '') + (sisa.length ? '<div class="card per-list rise"><h3>Jadwal berikutnya</h3><div class="pls">' + sisa.map(function (x) {
+    var dp = dParts(x.jumat);
+    return '<div class="pl"><div class="pl-d"><b>' + dp.tg + '</b><small>' + dp.bl + '</small></div><span class="t"><b>' + (x.status === 'libur' ? libTxt(x.libur) : 'Pertemuan ke-' + (pr.pertemuan.indexOf(x) + 1)) + '</b><small>' + (x.status === 'libur' ? esc(x.libur.catatan) : esc(fmtHari(x.jumat))) + '</small></span></div>';
+  }).join('') + '</div></div>' : '') + '</div>';
   var urut = pr.pertemuan.slice().sort(function (a, b) { return (a.status === 'belum' ? 0 : 1) - (b.status === 'belum' ? 0 : 1) || (a.jumat < b.jumat ? -1 : 1); });
   return h + '<div class="card per-list rise">' + urut.map(function (x) {
     var dp = dParts(x.ba ? x.ba.tanggal : x.jumat), day = '<div class="pl-d"><b>' + dp.tg + '</b><small>' + dp.bl + '</small></div>';
@@ -1770,7 +1909,7 @@ function vBars(list, key, lbl) {
   var mx = 100;
   return '<div class="vbars">' + list.map(function (x, i) {
     var v = x[key] == null ? 0 : x[key], on = i === list.length - 1;
-    return '<div class="vb' + (on ? ' on' : '') + '" data-wk="' + esc(x.pekan) + '" title="' + esc(lbl(x)) + '"><div class="col" style="height:' + Math.max(4, v / mx * 100) + '%;--d:' + i + '"><span class="tipv">' + (x[key] == null ? '—' : Math.round(v) + '%') + '</span></div><small>' + fmtShort(x.pekan) + '</small></div>';
+    return '<div class="vb' + (on ? ' on' : '') + '" data-wk="' + esc(x.pekan) + '" title="' + esc(lbl(x)) + '"><div class="col" style="height:' + Math.max(4, v / mx * 100) + '%;--d:' + i + '"><span class="tipv">' + (x[key] == null ? (x.n !== undefined && x.total === 0 ? 'Libur' : '—') : Math.round(v) + '%') + '</span></div><small>' + fmtShort(x.pekan) + '</small></div>';
   }).join('') + '</div>';
 }
 function ringSvg(rings) {
@@ -1788,16 +1927,16 @@ function pageDashboard() {
     var ba = d.ba, hs = d.hadir.seri, last = function (a, k) { for (var i = a.length - 1; i >= 0; i--) if (a[i][k] != null) return { v: a[i][k], i: i }; return { v: null, i: -1 }; };
     var hNow = last(hs, 'pct'), hPrev = hNow.i > 0 ? last(hs.slice(0, hNow.i), 'pct').v : null, bPrev = ba.seri.length > 1 ? ba.seri[ba.seri.length - 2].pct : null, sh = d.sehat, h = '';
     h += '<div class="ad-kpi">' +
-      '<button class="card kpi dark rise" style="--d:0" id="kBa"><div class="k-h">Berita acara pekan ini<span class="k-ic">📝</span></div><div class="k-v">' + ba.isi + '<small>/' + ba.total + '</small></div><div class="k-s">' + pillDiff(ba.pct, bPrev) + ' <b>' + fp(ba.pct) + '</b> kelompok sudah mengisi</div></button>' +
+      '<button class="card kpi dark rise" style="--d:0" id="kBa"><div class="k-h">Berita acara pekan ini<span class="k-ic">📝</span></div><div class="k-v">' + (ba.total ? ba.isi + '<small>/' + ba.total + '</small>' : 'Libur') + '</div><div class="k-s">' + (ba.total ? pillDiff(ba.pct, bPrev) + ' <b>' + fp(ba.pct) + '</b> kelompok sudah mengisi' : 'pekan ini ditandai libur/wasilah') + '</div></button>' +
       '<button class="card kpi rise" style="--d:1"' + openAttr('list_mutarabbi', null, rangeFilter(30)) + '><div class="k-h">Kehadiran santri<span class="k-ic">🙋</span></div><div class="k-v">' + fp(hNow.v) + '</div><div class="k-s">' + pillDiff(hNow.v, hPrev) + ' pertemuan pekan ' + (hNow.i >= 0 ? fmtShort(hs[hNow.i].pekan) : '—') + '</div></button>' +
       '<button class="card kpi rise" style="--d:2" data-route="explorer"><div class="k-h">Mu\'asyirat pekan ini<span class="k-ic">✅</span></div><div class="k-v">' + fp(d.mu.pct) + '</div><div class="k-s"><b>' + d.mu.isi + '</b> dari ' + d.mu.total + ' santri sudah dinilai</div></button>' +
       '<button class="card kpi rise" style="--d:3" data-route="simt"><div class="k-h">Mutaba\'ah 7 hari<span class="k-ic">📿</span></div><div class="k-v">' + fp(d.mt.pct) + '</div><div class="k-s"><b>' + d.mt.isi + '</b> dari ' + d.mt.link + ' santri bertautan mengisi</div></button></div>';
     h += '<div class="ad-row"><section class="card ad-card rise" style="--d:4"><div class="flex between"><div><h3>Keterlaksanaan berita acara</h3><div class="ad-sub">% kelompok yang mengisi per pekan · 8 pekan</div></div><button class="btn btn-sm" data-route="tagih">Tagih administrasi</button></div>' +
       vBars(ba.seri, 'pct', function (x) { return x.n + '/' + x.total + ' kelompok'; }) +
-      (ba.belum.length ? '<div class="belum-list" title="Belum mengisi pekan ini (kuning = belum terhubung Telegram)">' + ba.belum.map(function (u) { return '<span class="' + (u.telegram ? '' : 'tg') + '">' + esc(String(u.nama).split(',')[0]) + '</span>'; }).join('') + '</div><p class="hint" style="margin:8px 0 0">' + ba.belum.length + ' kelompok belum mengisi pekan ini · kuning = belum terhubung Telegram</p>' : '<p class="m-ok" style="margin-top:12px">✓ Semua kelompok sudah mengisi berita acara pekan ini.</p>') + '</section>' +
+      (ba.belum.length ? '<div class="belum-list" title="Belum mengisi pekan ini (kuning = belum terhubung Telegram)">' + ba.belum.map(function (u) { return '<span class="' + (u.telegram ? '' : 'tg') + '">' + esc(String(u.nama).split(',')[0]) + '</span>'; }).join('') + '</div><p class="hint" style="margin:8px 0 0">' + ba.belum.length + ' kelompok belum mengisi pekan ini · kuning = belum terhubung Telegram</p>' : '<p class="m-ok" style="margin-top:12px">✓ ' + (ba.total ? 'Semua kelompok sudah mengisi berita acara pekan ini.' : 'Pekan ini libur/wasilah, berita acara tidak perlu diisi.') + '</p>') + '</section>' +
       '<section class="card ad-card rise" style="--d:5"><h3>Kelengkapan pekan ini</h3><div class="ad-sub">Berita acara · mu\'asyirat · mutaba\'ah</div><div class="donut-wrap">' +
       ringSvg([{ pct: ba.pct, color: 'var(--ink)' }, { pct: d.mu.pct, color: '#1d7a5e' }, { pct: d.mt.pct, color: '#d4af37' }]) +
-      '<div class="lg"><div><i style="background:var(--ink)"></i>Berita acara<b>' + fp(ba.pct) + '</b></div><div><i style="background:#1d7a5e"></i>Mu\'asyirat<b>' + fp(d.mu.pct) + '</b></div><div><i style="background:#d4af37"></i>Mutaba\'ah<b>' + fp(d.mt.pct) + '</b></div><div class="muted" style="font-size:12.5px">' + d.jumlah.murabbi + ' kelompok aktif · ' + d.jumlah.santri + ' santri</div></div></div></section></div>';
+      '<div class="lg"><div><i style="background:var(--ink)"></i>Berita acara<b>' + (ba.total ? fp(ba.pct) : 'Libur') + '</b></div><div><i style="background:#1d7a5e"></i>Mu\'asyirat<b>' + fp(d.mu.pct) + '</b></div><div><i style="background:#d4af37"></i>Mutaba\'ah<b>' + fp(d.mt.pct) + '</b></div><div class="muted" style="font-size:12.5px">' + d.jumlah.murabbi + ' kelompok aktif · ' + d.jumlah.santri + ' santri</div></div></div></section></div>';
     var terbatas = S.user.role !== 'admin';
     if (terbatas) h = h.replace('<button class="btn btn-sm" data-route="tagih">Tagih administrasi</button>', '').replace(/ data-route="(simt|explorer)"/g, '');
     h += '<div class="ad-row' + (terbatas ? ' one' : ' even') + '"><section class="card ad-card rise" style="--d:6"><h3>Kehadiran santri</h3><div class="ad-sub">% hadir di halaqah per pekan · ketuk batang untuk daftar pertemuan</div>' + vBars(hs, 'pct', function (x) { return x.hadir + '/' + x.total + ' presensi'; }) + '</section>' +
@@ -1952,7 +2091,7 @@ function pagePekan() {
     if (d.petugas) h += '<section class="card mb"><h3>👥 Usulan petugas <small>bergilir otomatis dari riwayat berita acara</small></h3><div class="ptg">' +
       [['MC', d.petugas.mc], ['Tilawah', d.petugas.tilawah], ['Kultum', d.petugas.kultum], ['Doa', d.petugas.doa]].map(function (p) { return '<div><small>' + p[0] + '</small><b title="' + esc(p[1]) + '">' + esc(p[1]) + '</b></div>'; }).join('') +
       '</div><p class="hint">Dipilih yang paling jarang &amp; paling lama tidak bertugas pada peran itu. Otomatis terisi saat Anda menekan <b>Isi berita acara</b> dari halaman ini — tetap boleh diganti.</p></section>';
-    h += '<div class="grid g2 mb"><section class="card"><h3>📊 Capaian materi</h3><div class="flex" style="gap:18px"><div class="ring" style="--p:' + (d.progress.pct || 0) + '"><span>' + fp(d.progress.pct) + '</span></div><div><b>' + d.progress.delivered + ' dari ' + d.progress.total + '</b> materi tersampaikan<div class="mt"><button class="btn btn-sm" data-route="pustaka">📚 Buka pustaka</button></div></div></div></section>' +
+    h += '<div class="mb"><section class="card mb"><h3>📊 Capaian materi</h3><div class="flex" style="gap:18px"><div class="ring" style="--p:' + (d.progress.pct || 0) + '"><span>' + fp(d.progress.pct) + '</span></div><div><b>' + d.progress.delivered + ' dari ' + d.progress.total + '</b> materi tersampaikan<div class="mt"><button class="btn btn-sm" data-route="pustaka">📚 Buka pustaka</button></div></div></div></section>' +
       '<section class="card"><h3>⚠️ Perlu perhatian <small>' + d.alerts.length + '</small></h3>' + alertListHtml(d.alerts, 5) + '</section></div>';
     h += reminderBanner(st);
     page(h);
@@ -3013,10 +3152,11 @@ function pageExplorer() {
       S.expl = { from: $('#ef').value, to: $('#et').value, kelompok: $('#ek').value, murabbi_id: $('#em').value, status: $('#es').value, jk: S.jk };
       $('#eOut').innerHTML = sk(2, 120); destroyCharts();
       call('explore', { filters: S.expl }).then(function (d) {
-        var o = '<div class="grid g21 mb"><div class="card"><h3>Hasil <small>' + d.total + ' baris' + (d.total > 500 ? ' (menampilkan 500 terbaru)' : '') + ' · klik baris untuk detail</small></h3>' +
-          tableHtml(['Tanggal', 'Mutarabbi', 'Murabbi', 'Kelompok', 'Status', 'Keterangan'], d.rows.map(function (x) { return '<tr' + openAttr('mutarabbi', x.mutarabbi_id) + '><td>' + fmtDate(x.tanggal) + '</td><td><b>' + esc(x.mutarabbi) + '</b></td><td>' + esc(x.murabbi.split(',')[0]) + '</td><td>' + esc(x.kelompok) + '</td><td>' + stBadge(x.status) + '</td><td>' + esc(x.alasan || '') + '</td></tr>'; })) +
-          '</div><div class="card"><h3>Ringkasan · ' + fp(d.hadirPct) + ' hadir</h3><div class="chart-box"><canvas id="eDonut"></canvas></div></div></div>';
-        $('#eOut').innerHTML = o; setupChartDefaults(); statusDonut('eDonut', d.tot);
+        var T = d.tot || {}, st = [['Hadir', 'var(--green)'], ['Izin', '#06b6d4'], ['Sakit', '#f59e0b'], ['Alfa', 'var(--red)']], jml = st.reduce(function (n, x) { return n + (T[x[0]] || 0); }, 0);
+        var nm = function (t) { return String(t || '').split(',')[0].toLowerCase().replace(/[^a-z]/g, ''); };
+        $('#eOut').innerHTML = '<div class="card mb"><div class="ex-sum"><div><small>Kehadiran</small><b>' + fp(d.hadirPct) + '</b></div>' + st.map(function (x) { return '<div><small>' + x[0] + '</small><b>' + (T[x[0]] || 0).toLocaleString('id-ID') + '</b></div>'; }).join('') + '</div><div class="ex-bar">' + st.map(function (x) { return '<i style="width:' + (jml ? (T[x[0]] || 0) / jml * 100 : 0) + '%;background:' + x[1] + '" title="' + x[0] + '"></i>'; }).join('') + '</div></div>' +
+          '<div class="card mb"><h3>Hasil <small>' + d.total + ' baris' + (d.total > 500 ? ' (menampilkan 500 terbaru)' : '') + ' · klik baris untuk detail</small></h3>' +
+          tableHtml(['Mutarabbi', 'Tanggal', 'Murabbi', 'Status', 'Keterangan'], d.rows.map(function (x) { return '<tr' + openAttr('mutarabbi', x.mutarabbi_id) + '><td><b>' + esc(x.mutarabbi) + '</b></td><td class="nw">' + fmtDate(x.tanggal) + '</td><td>' + esc(x.murabbi.split(',')[0]) + (x.kelompok && nm(x.kelompok) !== nm(x.murabbi) ? '<br><small class="muted">Kelompok ' + esc(x.kelompok) + '</small>' : '') + '</td><td>' + stBadge(x.status) + '</td><td>' + esc(x.alasan || '') + '</td></tr>'; })) + '</div>';
       }).catch(function (e) { $('#eOut').innerHTML = '<div class="card empty">⚠️ ' + esc(e.message) + '</div>'; });
     }
     $('#eGo').onclick = run; $('#eReset').onclick = function () { S.expl = {}; pageExplorer(); }; run();
@@ -3095,10 +3235,10 @@ function pageBroadcast() {
     '<div class="field" style="max-width:260px"><label for="bcMode">Format</label><select id="bcMode"><option value="html">HTML (disarankan)</option><option value="markdown">Markdown</option><option value="text">Teks biasa</option></select></div></details></section>' +
     '</div><div class="stack bc-side">' +
     '<section class="card"><div class="flex between"><h3 style="margin:0">Pratinjau Telegram</h3><div class="chips" id="pvAs"><button type="button" class="chip on" data-pv="japri">Japri</button><button type="button" class="chip" data-pv="grup">Grup</button></div></div>' +
-    '<div class="tg-chat mt"><div class="tg-bubble" id="bcPrev"></div><div id="bcPrevBtn"></div></div>' +
-    '<div class="bc-actions mt"><div id="bcInfo" class="muted"></div><div class="flex"><button type="button" class="btn" id="bcTest">🧪 Kirim percobaan ke saya</button><button type="button" class="btn btn-gold" id="bcSend">📨 Kirim</button></div></div></section>' +
+    '<div class="tg-chat mt"><div class="tg-lekat"><div class="tg-bubble" id="bcPrev"></div><div id="bcPrevBtn"></div></div></div>' +
+    '<div class="bc-actions mt"><div id="bcInfo" class="muted"></div><div class="flex"><button type="button" class="btn" id="bcTest">🧪 Kirim percobaan ke saya</button><button type="button" class="btn btn-gold" id="bcSend">📨 Kirim</button></div></div></section></div></div><div class="bc-bawah">' +
     '<section class="card" id="bcJdWrap"><h3>⏰ Pengingat terjadwal</h3><div id="bcJd"></div></section>' +
-    '<section class="card"><h3>Riwayat broadcast</h3><div id="bcLogs" class="scroll-box" style="max-height:520px">' + sk(3, 54) + '</div></section></div></div>';
+    '<section class="card"><h3>Riwayat broadcast</h3><div id="bcLogs" class="scroll-box" style="max-height:520px">' + sk(3, 54) + '</div></section></div>';
   page(h);
 
   function isForm() { return B.tpl === 'mutalqo'; }
