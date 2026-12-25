@@ -1118,6 +1118,13 @@ button.pl{cursor:pointer}
 [data-theme=dark] .notice{color:#fcd34d}[data-theme=dark] .notice.ok{color:#86efac}[data-theme=dark] .notice.bad{color:#fca5a5}
 .ar3-b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:10px 16px;align-items:center}.ar3-b small{display:block;margin-top:3px}
 @media(max-width:600px){.ar3-b{grid-template-columns:1fr}}
+.rp-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rp-l>:last-child:nth-child(odd){grid-column:1/-1}
+.rp-k{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px;min-height:62px;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.rp-k:hover{border-color:var(--emerald)}.rp-k>span:first-child{min-width:0}.rp-k small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.rp-k .badge{flex:none}
+.rp-b{max-width:none!important;margin-bottom:10px;overflow-wrap:anywhere}
+.rp-akt{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.rp-akt .btn{justify-content:center}
+@media(max-width:700px){.rp-l{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -1364,7 +1371,7 @@ var HUBS = {
     { k: 'beranda', label: 'Beranda', ic: 'home', r: ['dashboard'] },
     { k: 'data', label: 'Data', ic: 'search', r: ['explorer', 'rekap', 'export', 'simt', 'arsip'] },
     { k: 'bina', label: 'Pembinaan', sl: 'Bina', ic: 'star', r: ['sarana', 'libur', 'taqwim', 'pustaka', 'manhaj'] },
-    { k: 'kom', label: 'Komunikasi', sl: 'Pesan', ic: 'send', r: ['broadcast', 'tagih', 'reset'] },
+    { k: 'kom', label: 'Komunikasi', sl: 'Pesan', ic: 'send', r: ['broadcast', 'tagih', 'rapor', 'reset'] },
     { k: 'kel', label: 'Kelompok & Peran', ic: 'users', r: ['users', 'peran', 'regroup', 'pindah'] },
     { k: 'akun', label: 'Akun', ic: 'user', r: ['akun'] }
   ],
@@ -1381,7 +1388,7 @@ var HUBS = {
 };
 var PERAN_INFO = { murabbi: ['📖', 'Murabbi/ah', 'Kelompok halaqah Anda'], admin: ['🛡', 'Admin', 'Kelola seluruh aplikasi'], pj: ['🌸', 'Penanggung Jawab Akhwat', 'Pantau kinerja, regrouping & pindah kelompok akhwat'], hc: ['🗓', 'Penginput Kinerja HC', 'Rekap pertemuan terlaksana murabbiyah'] };
 var TAB_LABEL = { dashboard: 'Beranda', ba: 'Berita Acara', muasyirat: "Mu'asyirat", pekan: 'Pekan Ini', mutabaah: "Mutaba'ah", taqwim: 'Taqwim', sarana: 'Wasilah', profil: 'Profil Kelompok',
-  pustaka: 'Pustaka Manhaj', manhaj: 'Kelas Manhaj 1447 H', explorer: 'Eksplorasi', export: 'Ekspor', simt: 'SIMTAHFIZH', arsip: 'Arsip & Perawatan', broadcast: 'Broadcast', tagih: 'Tagih & Rekap', libur: 'Pekan Libur', reset: 'Reset Password',
+  pustaka: 'Pustaka Manhaj', manhaj: 'Kelas Manhaj 1447 H', explorer: 'Eksplorasi', export: 'Ekspor', simt: 'SIMTAHFIZH', arsip: 'Arsip & Perawatan', broadcast: 'Broadcast', tagih: 'Tagih & Rekap', rapor: 'Rapor', libur: 'Pekan Libur', reset: 'Reset Password',
   users: 'Pengguna', peran: 'Tambah Peran', rekap: 'Rekap Pertemuan', regroup: 'Regrouping', pindah: 'Pindah Kelompok', akun: 'Akun & Keamanan', multaqo: 'Multaqo' };
 /* NAV = daftar rute yang sah per peran (dipakai tautan bot ?p=...). Multaqo disembunyikan dari menu; datanya tetap ada. */
 var NAV = {};
@@ -1440,7 +1447,7 @@ function route() {
   $('#helloSub').textContent = (hr < 11 ? 'Selamat pagi' : hr < 15 ? 'Selamat siang' : hr < 18 ? 'Selamat sore' : 'Selamat malam');
   var titles = { pindah: 'Pindah Kelompok', tagih: 'Tagih Administrasi', arsip: 'Arsip & Perawatan', manhaj: 'Pelajari Manhaj 1447 H', simt: 'Sinkron SIMTAHFIZH', multaqo: 'Multaqo Murabbi', dashboard: 'Dashboard', ba: 'Berita Acara Halaqah', muasyirat: "Check-list Mu'asyirat", explorer: 'Eksplorasi Data', broadcast: 'Studio Broadcast Telegram', export: 'Ekspor Data', users: 'Kelola Pengguna', regroup: 'Regrouping Mutarabbi', profil: 'Profil Kelompok & Dakwah Fardiyyah', akun: 'Akun & Keamanan', pekan: 'Persiapan Halaqah Pekan Ini', pustaka: 'Pustaka Manhaj 1447 H', hafalan: 'Pelacak Hafalan Al-Qur\'an', mutabaah: "Mutaba'ah Yaumiyah", sarana: 'Sarana Tarbiyah Lain', taqwim: 'Taqwim Kenaikan Marhalah' };
   $('#helloTitle').textContent = r === 'dashboard' ? (S.user.role === 'admin' ? 'Beranda Admin' : 'Beranda') : (hb && hb.r.length > 1 && hb.tabs !== false ? hb.label : (titles[r] || TAB_LABEL[r] || ''));
-  var P = { dashboard: pageDashboard, ba: pageBA, muasyirat: pageMuasyirat, explorer: pageExplorer, broadcast: pageBroadcast, export: pageExport, users: pageUsers, regroup: pageRegroup, profil: pageProfil, akun: pageAkun, pekan: pagePekan, pustaka: pagePustaka, manhaj: pageManhaj, hafalan: pageHafalan, mutabaah: pageMutabaah, sarana: pageSarana, taqwim: pageTaqwim, multaqo: pageMultaqo, simt: pageSimt, arsip: pageArsip, tagih: pageTagih, pindah: pagePindah, reset: pageReset, peran: pagePeran, rekap: pageRekap, libur: pageLibur };
+  var P = { dashboard: pageDashboard, ba: pageBA, muasyirat: pageMuasyirat, explorer: pageExplorer, broadcast: pageBroadcast, export: pageExport, users: pageUsers, regroup: pageRegroup, profil: pageProfil, akun: pageAkun, pekan: pagePekan, pustaka: pagePustaka, manhaj: pageManhaj, hafalan: pageHafalan, mutabaah: pageMutabaah, sarana: pageSarana, taqwim: pageTaqwim, multaqo: pageMultaqo, simt: pageSimt, arsip: pageArsip, tagih: pageTagih, rapor: pageRapor, pindah: pagePindah, reset: pageReset, peran: pagePeran, rekap: pageRekap, libur: pageLibur };
   Promise.resolve().then(function () { return P[r](); }).catch(function (e) { page('<div class="card empty">⚠️ ' + esc(e.message) + '<div class="mt"><button class="btn" onclick="location.reload()">Muat ulang</button></div></div>'); });
 }
 function page(html) { var p = $('#page'); p.innerHTML = '<div class="fade-in">' + html + '</div>'; }
@@ -2013,6 +2020,51 @@ function pagePeran() {
     $('#prQ').oninput = debounce(function () { S.prq = $('#prQ').value; draw(); }, 200);
     draw();
   });
+}
+/* Rapor halaqah: dikirim otomatis ke Telegram tiap murabbi/yah; admin meninjau, menguji, menunda, atau mengirim ulang */
+function pageRapor() {
+  var f = S.rp = S.rp || { st: '', q: '' }, D = null;
+  page(sk(1, 150) + sk(5, 60));
+  function wa(x) { return x.pesan.join('\n\n').replace(/<\/?b>/g, '*').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); }
+  function st(x) { return x.terkirim ? ['b-hijau', 'Terkirim'] : x.tg ? ['b-kuning', 'Siap kirim'] : ['b-abu', 'Tanpa Telegram']; }
+  function lihat(x) {
+    var b = openModal('Rapor ' + String(x.nama).split(',')[0], x.pesan.map(function (t) { return '<div class="tg-bubble rp-b">' + t.replace(/\n/g, '<br>') + '</div>'; }).join('') +
+      (x.terkirim ? '<p class="hint">Terkirim ' + esc(x.terkirim) + '</p>' : '') +
+      '<div class="rp-akt"><button type="button" class="btn" id="rpTes">🧪 Kirim contoh ke saya</button><button type="button" class="btn" id="rpSalin">📋 Salin untuk WhatsApp</button>' + (x.tg ? '<button type="button" class="btn btn-gold" id="rpSatu">📨 Kirim ' + (x.terkirim ? 'ulang' : 'sekarang') + '</button>' : '') + '</div>');
+    $('#rpSalin', b).onclick = function () { copyText(wa(x)).then(function (ok) { if (ok) toast('Teks rapor tersalin.', 'ok'); }); };
+    $('#rpTes', b).onclick = function () { kerja(this, 'raporTes', { id: x.id }); };
+    if ($('#rpSatu', b)) $('#rpSatu', b).onclick = function () { confirmBox('Kirim rapor ini ke Telegram ' + x.nama + ' sekarang?', 'Ya, kirim').then(function (y) { if (y) kerja(null, 'raporKirim', { ids: [x.id], ulang: !!x.terkirim }); }); };
+  }
+  function kerja(btn, fn, pl) {
+    var old = btn && btn.innerHTML; if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Memproses…'; } else toast('Sedang dikirim…', 'info');
+    return call(fn, pl).then(function (r) { sfx.success(); toast(r.pesan, 'ok', 8000); if (r.info) { D = r.info; render(); } }).catch(function (e) { toast(e.message, 'err', 8000); }).then(function () { if (btn) { btn.disabled = false; btn.innerHTML = old; } });
+  }
+  function daftar() {
+    var q = f.q.toLowerCase(), L = D.rows.filter(function (x) { return (!S.jk || x.jk === S.jk) && (!q || x.nama.toLowerCase().indexOf(q) >= 0) && (!f.st || (f.st === 'lembut' ? x.lembut : f.st === 'tg' ? !x.tg : f.st === 'ok' ? x.terkirim : x.tg && !x.terkirim)); });
+    $('#rpList').innerHTML = L.length ? L.map(function (x) { var t = st(x); return '<button type="button" class="rp-k" data-rp="' + esc(x.id) + '"><span><b>' + esc(x.nama) + '</b><small>' + esc(x.kelompok || '-') + ' · ' + x.santri + ' mutarabbi' + (x.lembut ? ' · versi lembut' : '') + '</small></span><span class="badge ' + t[0] + '">' + t[1] + '</span></button>'; }).join('') : '<div class="empty">Tidak ada yang cocok.</div>';
+    $$('#rpList [data-rp]').forEach(function (b) { b.onclick = function () { lihat(D.rows.filter(function (x) { return x.id === b.getAttribute('data-rp'); })[0]); }; });
+    $$('[data-rst]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-rst') === f.st); });
+  }
+  function render() {
+    var c = D.cfg, R = D.rows, n = function (g) { return R.filter(g).length; }, siap = n(function (x) { return x.tg && !x.terkirim; }), kirim = n(function (x) { return x.terkirim; }), tg = n(function (x) { return !x.tg; }), lb = n(function (x) { return x.lembut; });
+    var lewat = c.tgl < D.hariIni;
+    page('<section class="card mb"><div class="ar-h"><span class="ar-ic">📜</span><div class="grow"><h3 style="margin:0">Rapor murabbi/yah</h3><div class="muted" style="font-size:13.5px">Tiap murabbi/yah menerima rapornya sendiri lewat Telegram: kinerja, berita acara, manhaj, mu\'asyirat, hafalan, dan mutaba\'ah tiap mutarabbi.</div></div></div>' +
+      '<div class="ar-note ' + (lewat || !c.aktif ? 'kuning' : 'hijau') + '">' + (!c.aktif ? '⏸ Pengiriman otomatis <b>ditunda</b>.' : lewat ? 'Jadwal terakhir: <b>' + fmtDate(c.tgl) + '</b>. Pilih tanggal baru untuk rapor berikutnya.' : '⏰ Terkirim otomatis <b>' + fmtDate(c.tgl) + '</b> sekitar pukul <b>0' + D.jam + '.00</b>, satu kali per orang.') + '</div>' +
+      '<div class="ar-stat"><div><b>' + siap + '</b><small>siap kirim</small></div><div><b>' + kirim + '</b><small>terkirim</small></div><div><b>' + tg + '</b><small>tanpa Telegram</small></div><div><b>' + lb + '</b><small>versi lembut</small></div></div>' +
+      '<div class="row mt"><div class="field"><label for="rpTgl">Tanggal kirim</label><input type="date" id="rpTgl" value="' + c.tgl + '"></div><div class="field"><label for="rpAkt">Pengiriman otomatis</label><select id="rpAkt"><option value="1"' + (c.aktif ? ' selected' : '') + '>Aktif</option><option value="0"' + (c.aktif ? '' : ' selected') + '>Ditunda</option></select></div></div>' +
+      '<div class="field"><label for="rpPen">Kata penutup <small class="muted">({sapaan} menjadi Ustadz atau Ustadzah)</small></label><textarea id="rpPen" rows="6" maxlength="1200">' + esc(c.penutup) + '</textarea></div>' +
+      '<div class="flex"><button type="button" class="btn btn-gold" id="rpSimpan">Simpan</button><button type="button" class="btn" id="rpAsal">Kembalikan kata bawaan</button>' + (siap ? '<button type="button" class="btn" id="rpSemua">📨 Kirim ke ' + siap + ' orang sekarang</button>' : '') + '</div></section>' +
+      '<section class="card"><h3>Tinjau rapor <small>ketuk nama untuk melihat isinya</small></h3><div class="field"><input type="search" id="rpQ" placeholder="Cari nama…" aria-label="Cari nama" value="' + esc(f.q) + '"></div>' +
+      '<div class="chips mb">' + [['', 'Semua (' + R.length + ')'], ['siap', 'Siap (' + siap + ')'], ['ok', 'Terkirim (' + kirim + ')'], ['tg', 'Tanpa Telegram (' + tg + ')'], ['lembut', 'Versi lembut (' + lb + ')']].map(function (x) { return '<button type="button" class="chip" data-rst="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div id="rpList" class="rp-l"></div>' + (D.tanpaSantri.length ? '<p class="hint mt">Pernah mengisi berita acara tetapi kini tidak memegang mutarabbi, jadi tidak dikirimi rapor: ' + D.tanpaSantri.map(esc).join(', ') + '.</p>' : '') + '</section>');
+    $$('[data-rst]').forEach(function (b) { b.onclick = function () { f.st = b.getAttribute('data-rst'); daftar(); }; });
+    $('#rpQ').oninput = function () { f.q = this.value; daftar(); };
+    $('#rpAsal').onclick = function () { $('#rpPen').value = D.bawaan; toast('Tekan Simpan untuk memakainya.', 'info'); };
+    $('#rpSimpan').onclick = function () { kerja(this, 'raporSimpan', { tgl: $('#rpTgl').value, aktif: $('#rpAkt').value === '1', penutup: $('#rpPen').value }); };
+    if ($('#rpSemua')) $('#rpSemua').onclick = function () { var b = this; confirmBox('Kirim rapor ke ' + siap + ' murabbi/yah sekarang juga? Pesan yang sudah terkirim tidak bisa ditarik.', 'Ya, kirim semua').then(function (y) { if (y) kerja(b, 'raporKirim', { semua: true }); }); };
+    daftar();
+  }
+  return call('raporInfo').then(function (d) { D = d; render(); }).catch(function (e) { page('<div class="card empty">' + (e.code === 'ROUTE' ? 'Halaman Rapor aktif setelah Code.gs terbaru dipasang di Apps Script.' : esc(e.message)) + '</div>'); });
 }
 function pageReset() {
   page(sk(1, 90) + sk(3, 60));
