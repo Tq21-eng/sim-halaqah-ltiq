@@ -2283,13 +2283,19 @@ function pageLibur() {
   page('<h2 style="margin:2px 0 4px">Pekan libur &amp; wasilah</h2><p class="muted" style="margin:0 0 16px">Pekan yang ditandai tidak masuk target, tidak dihitung kosong, dan tidak ditagih ke murabbi/ah.</p><div id="lbBody">' + sk(5, 64) + '</div>');
   function muat() {
     return call('pekanAtur').then(function (d) {
-      $('#lbBody').innerHTML = d.periode.slice().sort(function (a, b) { return (a.k < 0 ? .5 : a.k) - (b.k < 0 ? .5 : b.k); }).map(function (p) {
+      var B = d.liburBot, on = B && B.aktif && !B.lewat;
+      $('#lbBody').innerHTML = (B ? '<section class="card mb"><h3>🔕 Masa libur bot</h3><div class="ar-note ' + (on ? 'hijau' : 'kuning') + '">' + (B.kini ? 'Bot sedang libur sampai <b>' + fmtDate(B.sampai) + '</b>. Tidak ada pengingat otomatis ke murabbi/yah, grup, maupun admin.' : on ? 'Bot akan libur <b>' + fmtDate(B.dari) + '</b> sampai <b>' + fmtDate(B.sampai) + '</b>.' : 'Bot bekerja seperti biasa. Isi tanggal di bawah bila ada libur.') + '</div>' +
+        '<div class="row mt"><div class="field"><label for="lbD1">Mulai libur</label><input type="date" id="lbD1" value="' + esc(B.dari) + '"></div><div class="field"><label for="lbD2">Sampai</label><input type="date" id="lbD2" value="' + esc(B.sampai) + '"></div><div class="field"><label for="lbD3">Keterangan</label><input id="lbD3" maxlength="200" value="' + esc(B.catatan) + '"></div></div>' +
+        '<div class="flex"><button type="button" class="btn btn-gold" id="lbS">Simpan masa libur</button>' + (on ? '<button type="button" class="btn" id="lbA">Akhiri libur</button>' : '') + '</div></section>' : '') + d.periode.slice().sort(function (a, b) { return (a.k < 0 ? .5 : a.k) - (b.k < 0 ? .5 : b.k); }).map(function (p) {
         return '<section class="card mb"><div class="flex between" style="margin-bottom:6px"><h3 style="margin:0">' + esc(fmtShort(p.dari)) + ' – ' + esc(fmtDate(p.sampai)) + '</h3><small class="muted">' + (p.k < 0 ? 'periode berikutnya' : p.k === 0 ? 'periode berjalan' : '') + '</small></div>' + p.pekan.map(function (w) {
           var dp = dParts(w.jumat);
           return '<div class="pl"><div class="pl-d"><b>' + dp.tg + '</b><small>' + dp.bl + '</small></div><span class="t">' + (w.tanda.length ? w.tanda.map(function (t) { return '<b>' + (t.jenis === 'Wasilah' ? 'Wasilah' : 'Libur') + ': ' + esc(t.catatan) + '</b><small>' + esc(t.cakupan === 'Semua' ? 'Semua kelompok' : t.label) + '</small>'; }).join('') : '') +
             '<small>' + (w.lewat || w.isi ? w.isi + ' terisi' + (w.kosong ? ' · <span style="color:var(--red);font-weight:700">' + w.kosong + ' kosong</span>' : '') : 'akan datang') + (w.libur ? ' · ' + w.libur + ' libur/wasilah' : '') + '</small></span><button type="button" class="btn btn-sm" data-lb="' + w.jumat + '">' + (w.tanda.length ? 'Ubah' : 'Tandai') + '</button></div>';
         }).join('') + '</section>';
       }).join('');
+      function simpanLibur(b, pl) { b.disabled = true; call('liburBotSimpan', pl).then(function (r) { invalidate(); toast(r.pesan, 'ok', 7000); muat(); }).catch(function (e) { b.disabled = false; toast(e.message, 'err'); }); }
+      if ($('#lbS')) $('#lbS').onclick = function () { simpanLibur(this, { dari: $('#lbD1').value, sampai: $('#lbD2').value, catatan: $('#lbD3').value }); };
+      if ($('#lbA')) $('#lbA').onclick = function () { var b = this; confirmBox('Akhiri masa libur? Pengingat bot langsung aktif lagi.', 'Ya, akhiri').then(function (y) { if (y) simpanLibur(b, { aktif: false }); }); };
       $$('[data-lb]').forEach(function (b) { b.onclick = function () { var j = b.getAttribute('data-lb'), w = null; d.periode.forEach(function (p) { p.pekan.forEach(function (x) { if (x.jumat === j) w = x; }); }); atur(w, d.murabbi); }; });
     }).catch(function (e) { $('#lbBody').innerHTML = '<div class="card empty">' + esc(e.message) + '</div>'; });
   }
